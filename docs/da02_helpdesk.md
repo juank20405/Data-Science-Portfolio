@@ -1,0 +1,79 @@
+# DA-02 · Help desk operations dashboard
+
+**Data Analysis** · Dashboard, KPIs, SLA, Survival analysis
+
+**Question.** Where does a support team lose time, and what does slow service cost in customer satisfaction?
+
+- Executed notebook, with every output: [notebooks/da02_helpdesk.ipynb](../notebooks/da02_helpdesk.ipynb)
+- Source (jupytext percent format): [notebooks/da02_helpdesk.py](../notebooks/da02_helpdesk.py)
+- Project page: [https://juancarlosmorales.netlify.app/projects/da02-help-desk-dashboard/](https://juancarlosmorales.netlify.app/projects/da02-help-desk-dashboard/)
+
+> **25%** — too low: the latest week's average resolution time on a Monday dashboard, in every one of 48 weeks tested
+
+## Summary
+
+Three simulated years of support tickets (60,000, eight agents, five categories, three deadlines) with what real help desk data has and tutorials leave out: tickets still open when the extract is cut, agents who are not given the same work, and a survey that unhappy customers answer more often. The KPIs are defined once in SQL (DuckDB) and checked against an independent calculation; a Kaplan-Meier estimator and a two-way model of ticket kind and agent are written here and tested against statsmodels.
+
+Three things a standard dashboard gets wrong are measured. The latest week always looks 25% faster than it was. The raw league table hides the two fastest agents behind the hard tickets they are given. The survey overstates unhappy customers by three quarters. The notebook then compares three levers by missed deadlines avoided and reports what did not go as expected: the simple same-work comparison was as accurate as the model, and the lever aimed at the largest group of misses rescued the fewest.
+
+## Key figures
+
+| Measure | Value |
+|---|---|
+| Latest week's average hours on Monday: reported → final | 13.7 → 18.4 |
+| Resolved within the deadline, three years | 85.1% |
+| Share of missed deadlines that are Technical | 41% |
+| Missed deadlines a month avoided by three levers | 64 of 247 |
+
+## Decisions this analysis supports
+
+1. **Stop reading the latest week off the dashboard.** On the Monday after a week ends, 6.5% of its tickets are still open, and they are the slow ones. Over closed tickets its average resolution time comes out 25% too low (13.7 hours against a final 18.4) and its share within the deadline 3 points too high, in all 48 weeks tested.
+2. **Report the median and the 90th percentile by Kaplan-Meier, and judge a ticket once its deadline has passed.** From the same Monday extract, Kaplan-Meier lands within 0.1% of the final median and 1.4% of the final 90th percentile. The deadline rule gives 84.9% against a final 85.4%. The average of closed tickets is still 2% short two weeks later.
+3. **Review agents on eight weeks of tickets, compared on the same work.** A raw table of averages ranks Ana R. third-slowest and never finds that Diego S. is the fastest; both carry 30% Technical tickets against 13% for the rest. On one week the model flags Grace W. in 26% of cases; on eight weeks it flags both slow agents every time, with a false flag in at most 3% of windows.
+4. **Coach Carla M. and Grace W. now.** On the same tickets they take 38% and 29% longer than a team-average agent. Bringing them to the average avoids 23 of the 247 missed deadlines a month, at no cost.
+5. **Pilot a specialist line for Technical, and decide the 8-hour promise on its own.** Technical is 18% of tickets and 41% of missed deadlines. Resolving it 25% faster avoids 31 a month. Its high-priority tickets have a median of 11.4 hours against a deadline of 8 and miss 69% of the time: a promise the typical ticket cannot keep.
+6. **Do not sell the escalation desk on deadlines.** Tickets that run past four times their typical time are 7.9% of tickets and 44% of misses, yet a desk that halves the rest of their time rescues 10 a month: a ticket is recognised as runaway after its deadline has gone. It shortens the longest waits (36.7 to 35.0 hours at the 90th percentile).
+7. **Use the survey's slope, not its level, and promise no satisfaction gain.** The survey says 3.76 with 8.6% unhappy; over all customers the figures are 3.89 and 4.9%, because unhappy customers answer about twice as often. A doubling of the time to resolve costs about a quarter of a point, and all three levers together move the average rating by 0.05.
+
+## Chapters
+
+1. Tickets
+2. KPI definitions
+3. Latest week
+4. Missed deadlines
+5. Agents
+6. Satisfaction
+7. Levers
+8. Tests
+9. Limitations
+
+## Methods
+
+- KPI definitions in SQL
+- Right-censoring
+- Kaplan-Meier estimator
+- Back-testing on past extracts
+- Two-way fixed-effects model
+- Bonferroni limits
+- Detection power by window length
+- Sandwich standard errors
+- Non-response sensitivity analysis
+- Scenario comparison
+
+## Stack
+
+Python, SQL, DuckDB, pandas, NumPy, SciPy, statsmodels, matplotlib, pytest
+
+## Data
+
+Simulated data. Tickets, agents, deadlines and survey answers are generated by the code in section 1. Nothing comes from an employer or a client.
+
+## Run it
+
+```
+pip install -r requirements.txt
+cd notebooks
+jupytext --to ipynb da02_helpdesk.py --execute
+```
+
+The notebook ends by running its own tests. The seed is fixed, so the figures are the same on every run.
