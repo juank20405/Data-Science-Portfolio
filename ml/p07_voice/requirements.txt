@@ -1,0 +1,22 @@
+# Exact versions used to produce the published page (Python 3.13). The seed is fixed in data_gen/simulate.py.
+# No language model and no pre-trained weights are downloaded: everything that learns is trained here.
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.1
+torch==2.15.0            # the small Transformer of chapter 11 and the GloVe fit (CPU build)
+gensim==4.4.0            # Word2Vec and FastText
+tokenizers==0.23.3       # byte-pair encoding trained on the retailer's own texts
+faiss-cpu==1.16.1        # the vector store
+sklearn-crfsuite==0.5.0  # the conditional random field for named entities
+nltk==3.10.4             # Porter stemmer
+simplemma==2.0.0         # lemmatiser
+matplotlib==3.11.2
+tabulate==0.10.0
+# to run the notebook and its tests
+jupytext==1.19.8
+nbconvert==7.17.2
+nbclient==0.11.0
+ipykernel==7.4.0
+ipytest==0.14.2
+pytest==9.1.1

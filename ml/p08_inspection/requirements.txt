@@ -1,0 +1,19 @@
+# Exact versions used to produce the published page (Python 3.13). The seed is fixed in data_gen/simulate.py.
+# Nothing is downloaded: every picture is drawn by the simulator and every network is trained here from zero.
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.1
+torch==2.15.0                # every network of the project (CPU build)
+opencv-python-headless==5.0.0.93  # drawing the plates and their defects, and classical image processing
+statsmodels==0.15.0      # only as the reference implementation of Cochran's Q in the tests
+matplotlib==3.11.2
+tabulate==0.10.0
+# to run the notebook and its tests
+jupytext==1.19.8
+nbconvert==7.17.2
+nbclient==0.11.0
+ipykernel==7.4.0
+ipytest==0.14.2
+pytest==9.1.1
+# TensorFlow/Keras is NOT required: the Keras version of the classifier is shown in chapter 7 for comparison and is not run.

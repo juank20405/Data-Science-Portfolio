@@ -1,0 +1,15 @@
+# Exact versions used to produce the published page (Python 3.13). The seed is fixed in data_gen/simulate.py.
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.1
+shap==0.54.1             # SHAP values for the random forest (TreeExplainer) and, in the tests, for the logistic regression
+matplotlib==3.11.2
+tabulate==0.10.0
+# to run the notebook and its tests
+jupytext==1.19.8
+nbconvert==7.17.2
+nbclient==0.11.0
+ipykernel==7.4.0
+ipytest==0.14.2
+pytest==9.1.1

@@ -1,0 +1,55 @@
+# .github/workflows/churn-model.yml
+# The release workflow of the churn model. GitHub has not run this file: the project has no repository there.
+# The notebook reads it and runs its Python steps on the machine that builds the page (src/ci.py).
+name: churn-model
+
+on:
+  push:
+    branches: [main]
+    paths: ["ml/p12_mlops/**", "ml/p01_retention/**"]
+  schedule:
+    - cron: "0 6 2 * *"          # the 2nd of every month, after last month's outcomes have arrived
+  workflow_dispatch: {}          # and by hand, when a monitor asks for a retrain
+
+env:
+  REGISTRY: ${{ vars.MODEL_REGISTRY }}
+
+jobs:
+  test-train-gate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install the pinned packages
+        run: pip install -r p12_mlops/requirements.txt
+      - name: Train the candidate and log the run
+        run: python -m p12_mlops.src.pipeline train
+      - name: Pre-deployment tests
+        run: python -m pytest p12_mlops/tests -q -p no:cacheprovider
+      - name: Release gate against the model in production
+        run: python -m p12_mlops.src.pipeline gate
+
+  build-and-stage:
+    needs: test-train-gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the container image
+        run: docker build -f ml/p12_mlops/deploy/Dockerfile -t ghcr.io/example/churn-service:${{ github.sha }} .
+      - name: Push the image
+        run: docker push ghcr.io/example/churn-service:${{ github.sha }}
+      - name: Roll out to staging and wait for /health
+        run: ./ml/p12_mlops/deploy/rollout.sh staging ${{ github.sha }}
+
+  promote:
+    needs: build-and-stage
+    runs-on: ubuntu-latest
+    environment: production        # a person approves this job in GitHub before it starts
+    steps:
+      - name: Roll out to production, one instance at a time
+        run: ./ml/p12_mlops/deploy/rollout.sh production ${{ github.sha }}
